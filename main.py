@@ -20,7 +20,7 @@ WORDS = [
 MAX_WORDS = 14
 MAX_CHARS = 100
 
-OUTPUT_DIR = "/output"
+OUTPUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "entry.txt")
 
 
@@ -38,7 +38,10 @@ def build_tagline() -> str:
 def main() -> None:
     line = build_tagline()
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    os.chmod(OUTPUT_DIR, 0o755)
+    # NOTE: never chmod OUTPUT_DIR itself — in the grader it is a
+    # root-owned mount point and chmod fails with EPERM (exit 1).
+    # It is already world-writable; only the file we create needs
+    # an explicit mode so the grader can read it as another user.
     with open(OUTPUT_FILE, "wb") as handle:
         handle.write(line.encode("utf-8"))
     os.chmod(OUTPUT_FILE, 0o644)
